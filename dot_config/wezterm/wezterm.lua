@@ -175,6 +175,15 @@ config.keys = {
 	{ key = "e", mods = "LEADER", action = wezterm.action.EmitEvent("trigger-vim-with-scrollback") },
 }
 
+for i = 1, 8 do
+	-- CTRL+ALT + number to move to that position
+	table.insert(config.keys, {
+		key = tostring(i),
+		mods = "CTRL|ALT",
+		action = wezterm.action.MoveTab(i - 1),
+	})
+end
+
 -- Wayland Configuration (Linux only)
 if host_os == "linux" then
 	local desktop = os.getenv("XDG_CURRENT_DESKTOP")
