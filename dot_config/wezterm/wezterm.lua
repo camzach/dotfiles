@@ -111,21 +111,32 @@ wezterm.on("format-tab-title", function(tab, _, _, _, hover)
 	}
 end)
 
--- Right Status Bar
+-- Move a pane to another tab / elsewhere in its tab (leader+S): see move_pane.lua
+local move_pane = require("move_pane")
+config.key_tables = config.key_tables or {}
+config.key_tables[move_pane.key_table_name] = move_pane.key_table
+
+-- Right Status Bar: shows the move-pane hint while that key table is active, else a zoom marker.
+config.status_update_interval = 250
 wezterm.on("update-right-status", function(window, pane)
-	local zoomed = ""
-	if pane:tab():active_pane():pane_id() == pane:pane_id() then
-		for _, p in ipairs(pane:tab():panes()) do
-			if p:is_zoomed() then
-				zoomed = " 🔍 ZOOMED "
-				break
+	local text = ""
+	if window:active_key_table() == move_pane.key_table_name then
+		text = move_pane.hint
+	else
+		local tab = pane:tab()
+		if tab then
+			for _, info in ipairs(tab:panes_with_info()) do
+				if info.is_zoomed then
+					text = " 🔍 ZOOMED "
+					break
+				end
 			end
 		end
 	end
 	window:set_right_status(wezterm.format({
 		{ Background = { Color = config.colors.brights[7] } },
 		{ Foreground = { Color = config.colors.background } },
-		{ Text = zoomed },
+		{ Text = text },
 	}))
 end)
 
@@ -158,6 +169,18 @@ config.keys = {
 
 	-- Swap panes: CTRL+B then s
 	{ key = "s", mods = "LEADER", action = wezterm.action.PaneSelect({ mode = "SwapWithActive" }) },
+
+	-- Move pane into another tab (or elsewhere in this one): CTRL+B then S
+	{ key = "S", mods = "LEADER|SHIFT", action = move_pane.action },
+
+	-- Break pane out into its own tab: CTRL+B then !
+	{
+		key = "!",
+		mods = "LEADER|SHIFT",
+		action = wezterm.action_callback(function(_, pane)
+			pane:move_to_new_tab():activate()
+		end),
+	},
 
 	-- Launcher: CTRL+B then Space
 	{ key = "Space", mods = "LEADER", action = wezterm.action.ShowLauncher },
