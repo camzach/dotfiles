@@ -19,7 +19,7 @@ local function grep_picker()
     if process then
       pcall(vim.uv.process_kill, process, "sigterm")
     end
-    
+
     -- Increment query ID to track the latest query
     query_id = query_id + 1
     local current_query_id = query_id
@@ -65,7 +65,7 @@ local function grep_picker()
         if current_query_id ~= query_id then
           return {}
         end
-        
+
         local results = {}
         for _, line in ipairs(lines) do
           if line ~= "" then
@@ -114,10 +114,19 @@ local function files_no_ignore()
   })
 end
 
+local function git_modified()
+  return extra.pickers.git_files({ scope = "modified" })
+end
+
+local function marks()
+  return extra.pickers.marks()
+end
+
 vim.keymap.set("n", "<leader>d", extra.pickers.diagnostic, { desc = "Show diagnostics" })
 vim.keymap.set("n", "<leader>f", pick.builtin.files, { desc = "Find files" })
+vim.keymap.set("n", "<leader>gm", git_modified, { desc = "Modified files" })
 vim.keymap.set("n", "<leader>F", files_no_ignore, { desc = "Find all files (no ignore)" })
 vim.keymap.set("n", "<leader>c", pick.registry.resume, { desc = "Resume search" })
 vim.keymap.set("n", "<leader>b", pick.builtin.buffers, { desc = "Buffers" })
 vim.keymap.set("n", "<leader>s", grep_picker, { desc = "Grep" })
-vim.keymap.set("n", "<leader>m", extra.pickers.marks, { desc = "Show marks" })
+vim.keymap.set("n", "<leader>m", marks, { desc = "Show marks" })
