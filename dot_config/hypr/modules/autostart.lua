@@ -11,7 +11,6 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("/usr/bin/discord --start-minimized")
 	hl.exec_cmd("/usr/bin/telegram-desktop -startintray")
 	hl.exec_cmd("/usr/bin/steam -silent")
-	hl.exec_cmd("/usr/bin/hypridle")
 	hl.exec_cmd("/usr/bin/hyprpaper")
 
 	hl.exec_cmd('gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"')
